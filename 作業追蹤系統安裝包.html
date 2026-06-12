@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作業追蹤系統｜安裝包</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif; background:#f0f2f7; color:#1a1f2e; }
+header { background:#1a237e; padding:24px 20px; text-align:center; }
+header h1 { color:#fff; font-size:22px; font-weight:800; }
+header p  { color:#9fa8da; font-size:13px; margin-top:6px; }
+main { max-width:860px; margin:0 auto; padding:28px 16px 60px; }
+.step { background:#fff; border-radius:12px; padding:24px; box-shadow:0 1px 8px rgba(0,0,0,.08); margin-bottom:20px; }
+.step-header { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.step-num { background:#1a237e; color:#fff; border-radius:50%; width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:800; flex-shrink:0; }
+.step-title { font-size:17px; font-weight:800; color:#1a237e; }
+.step-desc { font-size:14px; color:#555; margin-bottom:14px; line-height:1.8; }
+.file-label { display:inline-block; background:#1a237e; color:#fff; border-radius:6px; padding:5px 14px; font-family:monospace; font-weight:700; font-size:14px; margin-bottom:10px; }
+.how { background:#e8eaf6; border-radius:8px; padding:10px 14px; font-size:13px; color:#3949ab; font-weight:600; margin-bottom:10px; }
+textarea { width:100%; height:200px; border:1.5px solid #c5cae9; border-radius:8px; padding:12px; font-family:monospace; font-size:12px; background:#f8f9ff; resize:vertical; outline:none; color:#333; }
+.tip { background:#fffde7; border-left:4px solid #f9a825; border-radius:0 8px 8px 0; padding:10px 14px; font-size:13px; color:#666; margin-top:10px; }
+.warn { background:#fff3e0; border-left:4px solid #fb8c00; border-radius:0 8px 8px 0; padding:10px 14px; font-size:13px; color:#666; margin-top:10px; }
+.done-box { background:#f0fdf4; border:1.5px solid #a8e6b0; border-radius:10px; padding:20px; text-align:center; font-size:15px; color:#2a9d3f; font-weight:700; margin-top:12px; }
+ol { padding-left:20px; font-size:14px; color:#444; line-height:2.2; }
+code { background:#f4f4f8; border-radius:4px; padding:2px 8px; font-family:monospace; font-size:13px; color:#3949ab; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📋 作業追蹤系統｜安裝包</h1>
+  <p>請依照步驟完成設定，約需 10 分鐘</p>
+</header>
+<main>
+
+<div class="step">
+  <div class="step-header"><div class="step-num">1</div><div class="step-title">開啟 Google Apps Script</div></div>
+  <div class="step-desc">
+    打開 <code>https://script.google.com</code>，登入你的 Google 帳號。<br>
+    點左上角「＋ 新專案」，把專案名稱改成「作業追蹤系統」。
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-header"><div class="step-num">2</div><div class="step-title">貼上 Code.gs</div></div>
+  <div class="step-desc">點左側 <code>程式碼.gs</code>，全選（Ctrl+A）刪除，貼上以下內容後按 Ctrl+S 儲存。</div>
+  <span class="file-label">Code.gs</span>
+  <div class="how">👆 點入框內 → Ctrl+A 全選 → Ctrl+C 複製 → 貼到 Apps Script</div>
+  <textarea readonly onclick="this.select()">const PROPS = PropertiesService.getScriptProperties();
+
+function doGet(e) {
+  const params = e &amp;&amp; e.parameter ? e.parameter : {};
+  const student = params.student;
+  const mode    = params.mode;
+
+  // 老師頁面：網址加 ?mode=teacher
+  if (mode === &quot;teacher&quot;) {
+    return HtmlService.createHtmlOutputFromFile(&#x27;index&#x27;)
+      .setTitle(&#x27;作業追蹤系統&#x27;)
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
+
+  // 家長頁面：網址加 ?student=姓名
+  if (student) {
+    const template = HtmlService.createTemplateFromFile(&#x27;parent&#x27;);
+    template.studentName = student;
+    return template.evaluate()
+      .setTitle(&#x27;作業繳交狀況 – &#x27; + student)
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
+
+  // 什麼參數都沒有：顯示提示頁
+  return HtmlService.createHtmlOutput(`
+    &lt;!DOCTYPE html&gt;&lt;html lang=&quot;zh-TW&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+    &lt;style&gt;body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f0f2f7;margin:0;}
+    .box{background:#fff;border-radius:12px;padding:40px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.1);}
+    .icon{font-size:48px;margin-bottom:12px;}
+    h2{color:#1a237e;margin-bottom:8px;}
+    p{color:#888;font-size:14px;}&lt;/style&gt;&lt;/head&gt;
+    &lt;body&gt;&lt;div class=&quot;box&quot;&gt;&lt;div class=&quot;icon&quot;&gt;🔒&lt;/div&gt;
+    &lt;h2&gt;無效的連結&lt;/h2&gt;
+    &lt;p&gt;請確認您的連結是否正確。&lt;/p&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;
+  `).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function getData() {
+  const raw = PROPS.getProperty(&#x27;hw_data&#x27;);
+  if (!raw) return { assignments: [], students: getDefaultStudents(), submissions: {} };
+  try { return JSON.parse(raw); } catch(e) { return { assignments: [], students: getDefaultStudents(), submissions: {} }; }
+}
+
+function saveData(data) {
+  PROPS.setProperty(&#x27;hw_data&#x27;, JSON.stringify(data));
+  return { ok: true, savedAt: new Date().toLocaleString(&#x27;zh-TW&#x27;) };
+}
+
+function getStudentMissing(studentName) {
+  const data = getData();
+  const missing = data.assignments
+    .filter(a =&gt; !data.submissions[a.id + &#x27;__&#x27; + studentName])
+    .map(a =&gt; ({ subject: a.subject, title: a.title, dueDate: a.dueDate }));
+  return { studentName, missing, updatedAt: new Date().toLocaleString(&#x27;zh-TW&#x27;) };
+}
+
+function getScriptUrl() {
+  return ScriptApp.getService().getUrl();
+}
+
+function getDefaultStudents() {
+  return [&quot;王小明&quot;,&quot;李美玲&quot;,&quot;陳大偉&quot;,&quot;林雅婷&quot;,&quot;張志豪&quot;,
+          &quot;劉佳蓉&quot;,&quot;吳建宏&quot;,&quot;黃思婷&quot;,&quot;鄭永祥&quot;,&quot;許雅琪&quot;,
+          &quot;蔡明達&quot;,&quot;林怡君&quot;,&quot;洪文傑&quot;,&quot;邱淑芬&quot;,&quot;周俊賢&quot;];
+}
+</textarea>
+</div>
+
+<div class="step">
+  <div class="step-header"><div class="step-num">3</div><div class="step-title">新增 index.html</div></div>
+  <div class="step-desc">
+    點左側「檔案」旁的 <strong>＋</strong> → 選「HTML」→ 名稱輸入 <code>index</code> → Enter。<br>
+    全選內容刪除，貼上以下內容後按 Ctrl+S 儲存。
+  </div>
+  <span class="file-label">index.html</span>
+  <div class="how">👆 點入框內 → Ctrl+A 全選 → Ctrl+C 複製 → 貼到 Apps Script</div>
+  <textarea readonly onclick="this.select()">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;zh-TW&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot;&gt;
+&lt;title&gt;作業追蹤系統&lt;/title&gt;
+&lt;style&gt;
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body { font-family: &#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif; background:#f0f2f7; color:#1a1f2e; min-height:100vh; }
+header { background:#1a237e; display:flex; align-items:center; justify-content:space-between; padding:0 14px; min-height:56px; box-shadow:0 2px 12px rgba(0,0,0,.3); position:sticky; top:0; z-index:100; flex-wrap:wrap; gap:4px; }
+.logo-mark { font-size:17px; font-weight:800; color:#fff; letter-spacing:2px; }
+.logo-sub  { font-size:11px; color:#9fa8da; margin-left:6px; }
+nav { display:flex; gap:2px; flex-wrap:wrap; }
+nav button { background:transparent; border:none; color:#9fa8da; padding:10px 12px; border-radius:6px; cursor:pointer; font-size:14px; font-weight:600; font-family:inherit; white-space:nowrap; }
+nav button.active { background:#3949ab; color:#fff; }
+.sync-bar { background:#e8eaf6; border-bottom:1px solid #c5cae9; padding:10px 14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.sync-status { margin-left:auto; color:#888; font-size:12px; }
+.btn-primary { background:#1a237e; color:#fff; border:none; border-radius:8px; padding:12px 18px; font-weight:700; cursor:pointer; font-size:15px; font-family:inherit; }
+.btn-small { background:#e8eaf6; color:#3949ab; border:none; border-radius:8px; padding:10px 14px; font-weight:600; cursor:pointer; font-size:14px; font-family:inherit; }
+.btn-sync { background:#1565c0; color:#fff; border:none; border-radius:6px; padding:9px 14px; font-weight:700; cursor:pointer; font-size:13px; font-family:inherit; }
+.btn-del { background:#fdecea; color:#c0392b; border:none; border-radius:6px; padding:8px 14px; cursor:pointer; font-weight:700; font-size:14px; font-family:inherit; }
+.btn-late { background:#fff3e0; color:#e65100; border:1.5px solid #ffb74d; border-radius:6px; padding:8px 14px; cursor:pointer; font-size:13px; font-weight:700; font-family:inherit; display:inline-block; margin-top:6px; }
+main { max-width:1000px; margin:0 auto; padding:18px 14px 80px; }
+h2 { font-size:18px; font-weight:700; margin-bottom:12px; color:#1a237e; }
+.card { background:#fff; border-radius:10px; padding:16px; box-shadow:0 1px 6px rgba(0,0,0,.08); }
+.form-grid { display:grid; grid-template-columns:1fr; gap:12px; }
+.form-field { display:flex; flex-direction:column; gap:6px; }
+label.lbl { font-size:15px; font-weight:700; color:#444; }
+select, input[type=text], input[type=date] { border:1.5px solid #c5cae9; border-radius:8px; padding:12px; font-size:16px; background:#f8f9ff; outline:none; font-family:inherit; width:100%; }
+.badge { display:inline-block; color:#fff; border-radius:4px; padding:3px 9px; font-size:12px; font-weight:700; }
+.empty { color:#aaa; text-align:center; padding:40px; font-size:15px; }
+.section-gap { margin-top:20px; }
+.hint { margin:8px 0 0; font-size:13px; color:#888; }
+.missing-panel { margin-top:16px; border:2px solid #e8eaf6; border-radius:10px; overflow:hidden; }
+.missing-panel-header { background:#e8eaf6; padding:12px 16px; font-weight:700; font-size:15px; color:#3949ab; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+.student-check-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; padding:16px; }
+.stu-check { display:flex; align-items:center; gap:10px; padding:12px; border-radius:8px; border:1.5px solid #e0e0e0; background:#fafafa; cursor:pointer; font-size:15px; user-select:none; }
+.stu-check.missing { background:#fff0f0; border-color:#f5b7b1; color:#c0392b; font-weight:700; }
+.stu-check input[type=checkbox] { width:22px; height:22px; cursor:pointer; accent-color:#c0392b; flex-shrink:0; }
+.panel-footer { padding:14px 16px; background:#f8f9ff; border-top:1px solid #eef0f8; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.assign-card { background:#fff; border-radius:10px; box-shadow:0 1px 6px rgba(0,0,0,.08); margin-bottom:10px; overflow:hidden; }
+.assign-card-header { display:flex; align-items:flex-start; flex-wrap:wrap; padding:14px; gap:8px; border-bottom:1px solid #eef0f8; }
+.assign-card-body { padding:12px 14px; }
+.assign-title { font-weight:700; font-size:16px; flex:1; min-width:120px; }
+.assign-meta { font-size:13px; color:#888; }
+.assign-count { font-weight:700; font-size:15px; }
+.missing-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { display:inline-flex; align-items:center; border-radius:20px; padding:6px 14px; font-size:14px; font-weight:600; }
+.chip.missing { background:#fff0f0; color:#c0392b; border:1px solid #f5b7b1; }
+.report-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+.report-name { font-size:17px; font-weight:800; color:#1a237e; }
+.report-badge { border-radius:20px; padding:5px 14px; color:#fff; font-size:13px; font-weight:700; }
+.report-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+.report-item { border-radius:8px; padding:14px; font-size:14px; border:1.5px solid #eee; background:#fafafa; }
+.report-item.ok   { border-color:#a8e6b0; background:#f0fdf4; }
+.report-item.miss { border-color:#f5b7b1; background:#fff5f5; }
+.report-item.late { border-color:#a8e6b0; background:#f0fdf4; }
+.report-item-top { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+.week-nav { display:flex; align-items:center; justify-content:space-between; width:100%; }
+.week-label { font-weight:700; font-size:15px; text-align:center; flex:1; padding:0 8px; }
+.print-tip { margin-top:20px; padding:12px 16px; background:#fffde7; border-radius:8px; font-size:14px; color:#666; text-align:center; }
+kbd { background:#eee; border:1px solid #ccc; border-radius:4px; padding:1px 6px; font-family:monospace; font-size:12px; }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+.student-list-wrap { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.student-tag { background:#e8eaf6; border-radius:20px; padding:8px 14px; font-size:15px; display:inline-flex; align-items:center; gap:8px; }
+.student-tag .rm { background:none; border:none; color:#c0392b; cursor:pointer; font-weight:700; font-size:16px; padding:0; }
+.link-row { display:flex; align-items:center; gap:8px; padding:10px; border-radius:8px; background:#f8f9ff; border:1px solid #e8eaf6; margin-bottom:8px; flex-wrap:wrap; }
+.link-name { font-weight:700; font-size:14px; min-width:90px; color:#1a237e; }
+.link-url  { font-size:12px; color:#555; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:monospace; }
+.btn-copy  { background:#e8eaf6; color:#3949ab; border:none; border-radius:6px; padding:7px 14px; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; font-family:inherit; flex-shrink:0; }
+.loading-overlay { position:fixed; inset:0; background:rgba(255,255,255,.75); display:none; align-items:center; justify-content:center; z-index:9999; font-size:16px; color:#3949ab; font-weight:700; }
+.spinner { width:30px; height:30px; border:3px solid #c5cae9; border-top-color:#3949ab; border-radius:50%; animation:spin .7s linear infinite; margin-right:10px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#323232; color:#fff; padding:12px 22px; border-radius:8px; font-size:14px; z-index:9999; opacity:0; transition:opacity .3s; pointer-events:none; white-space:nowrap; }
+.toast.show { opacity:1; }
+@media print {
+  header,.sync-bar,nav,.no-print { display:none !important; }
+  .tab-content { display:block !important; }
+  #tab-assign,#tab-students { display:none !important; }
+}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;loading-overlay&quot; id=&quot;loading&quot;&gt;&lt;div class=&quot;spinner&quot;&gt;&lt;/div&gt;資料同步中…&lt;/div&gt;
+&lt;div class=&quot;toast&quot; id=&quot;toast&quot;&gt;&lt;/div&gt;
+
+&lt;header&gt;
+  &lt;div style=&quot;display:flex;align-items:baseline&quot;&gt;
+    &lt;span class=&quot;logo-mark&quot;&gt;作業&lt;/span&gt;
+    &lt;span class=&quot;logo-sub&quot;&gt;繳交追蹤系統&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;nav&gt;
+    &lt;button onclick=&quot;switchTab(&#x27;assign&#x27;)&quot;   id=&quot;nav-assign&quot;   class=&quot;active&quot;&gt;📋 作業&lt;/button&gt;
+    &lt;button onclick=&quot;switchTab(&#x27;report&#x27;)&quot;   id=&quot;nav-report&quot;&gt;📊 報表&lt;/button&gt;
+    &lt;button onclick=&quot;switchTab(&#x27;students&#x27;)&quot; id=&quot;nav-students&quot;&gt;👥 學生&lt;/button&gt;
+  &lt;/nav&gt;
+&lt;/header&gt;
+
+&lt;div class=&quot;sync-bar no-print&quot;&gt;
+  &lt;button class=&quot;btn-sync&quot; onclick=&quot;syncSave()&quot;&gt;💾 儲存雲端&lt;/button&gt;
+  &lt;button class=&quot;btn-sync&quot; style=&quot;background:#fff;color:#1565c0;border:1.5px solid #1565c0&quot; onclick=&quot;syncLoad()&quot;&gt;🔄 重新載入&lt;/button&gt;
+  &lt;span class=&quot;sync-status&quot; id=&quot;sync-status&quot;&gt;載入中…&lt;/span&gt;
+&lt;/div&gt;
+
+&lt;main&gt;
+&lt;div id=&quot;tab-assign&quot; class=&quot;tab-content active&quot;&gt;
+  &lt;h2&gt;新增作業&lt;/h2&gt;
+  &lt;div class=&quot;card&quot;&gt;
+    &lt;div class=&quot;form-grid&quot;&gt;
+      &lt;div class=&quot;form-field&quot;&gt;
+        &lt;label class=&quot;lbl&quot;&gt;科目&lt;/label&gt;
+        &lt;select id=&quot;f-subject&quot;&gt;&lt;/select&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;form-field&quot;&gt;
+        &lt;label class=&quot;lbl&quot;&gt;作業名稱&lt;/label&gt;
+        &lt;input type=&quot;text&quot; id=&quot;f-title&quot; placeholder=&quot;例：第三課習作 p.12–14&quot;&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;form-field&quot;&gt;
+        &lt;label class=&quot;lbl&quot;&gt;截止日&lt;/label&gt;
+        &lt;input type=&quot;date&quot; id=&quot;f-due&quot;&gt;
+      &lt;/div&gt;
+      &lt;button class=&quot;btn-primary&quot; onclick=&quot;addAssignment()&quot;&gt;＋ 新增&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;missing-panel&quot; id=&quot;missing-panel&quot; style=&quot;display:none&quot;&gt;
+      &lt;div class=&quot;missing-panel-header&quot;&gt;
+        &lt;span&gt;📝 勾選「未交」的學生&lt;/span&gt;
+        &lt;span id=&quot;missing-count&quot; style=&quot;color:#c0392b&quot;&gt;&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;student-check-grid&quot; id=&quot;student-check-grid&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;panel-footer&quot;&gt;
+        &lt;button class=&quot;btn-primary&quot; onclick=&quot;confirmAssignment()&quot;&gt;✓ 確認儲存&lt;/button&gt;
+        &lt;button class=&quot;btn-small&quot; onclick=&quot;cancelAssignment()&quot;&gt;取消&lt;/button&gt;
+        &lt;span style=&quot;font-size:13px;color:#888&quot;&gt;點選＝未交（紅色）&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;section-gap&quot;&gt;
+    &lt;h2&gt;作業列表&lt;/h2&gt;
+    &lt;div id=&quot;assign-list&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div id=&quot;tab-report&quot; class=&quot;tab-content&quot;&gt;
+  &lt;h2&gt;週報表&lt;/h2&gt;
+  &lt;div class=&quot;card no-print&quot; style=&quot;margin-bottom:16px&quot;&gt;
+    &lt;div class=&quot;week-nav&quot;&gt;
+      &lt;button class=&quot;btn-small&quot; onclick=&quot;shiftWeek(-1)&quot;&gt;◀ 上週&lt;/button&gt;
+      &lt;span class=&quot;week-label&quot; id=&quot;week-label&quot;&gt;&lt;/span&gt;
+      &lt;button class=&quot;btn-small&quot; onclick=&quot;shiftWeek(1)&quot;&gt;下週 ▶&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div style=&quot;margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap&quot;&gt;
+      &lt;label class=&quot;lbl&quot;&gt;學生&lt;/label&gt;
+      &lt;select id=&quot;r-student&quot; onchange=&quot;renderReport()&quot; style=&quot;flex:1;min-width:120px&quot;&gt;&lt;/select&gt;
+    &lt;/div&gt;
+    &lt;p class=&quot;hint&quot; id=&quot;report-hint&quot;&gt;&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div id=&quot;report-body&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div id=&quot;tab-students&quot; class=&quot;tab-content&quot;&gt;
+  &lt;h2&gt;學生名單&lt;/h2&gt;
+  &lt;div class=&quot;card&quot;&gt;
+    &lt;div style=&quot;display:flex;gap:8px;flex-wrap:wrap&quot;&gt;
+      &lt;input type=&quot;text&quot; id=&quot;new-student&quot; placeholder=&quot;輸入姓名&quot; style=&quot;flex:1;min-width:120px&quot; onkeydown=&quot;if(event.key===&#x27;Enter&#x27;)addStudent()&quot;&gt;
+      &lt;button class=&quot;btn-primary&quot; onclick=&quot;addStudent()&quot; style=&quot;white-space:nowrap&quot;&gt;＋ 新增&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;student-list&quot; class=&quot;student-list-wrap&quot;&gt;&lt;/div&gt;
+    &lt;p class=&quot;hint&quot; style=&quot;margin-top:10px&quot;&gt;點 ✕ 可移除學生&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;section-gap&quot;&gt;
+    &lt;h2&gt;家長專屬連結&lt;/h2&gt;
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;p style=&quot;font-size:14px;color:#555;margin-bottom:12px&quot;&gt;產生後傳給家長，家長只能看到自己孩子的缺交狀況。&lt;/p&gt;
+      &lt;button class=&quot;btn-primary&quot; onclick=&quot;generateLinks()&quot;&gt;🔗 產生全班連結&lt;/button&gt;
+      &lt;div id=&quot;links-area&quot; style=&quot;margin-top:14px;display:none&quot;&gt;
+        &lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px&quot;&gt;
+          &lt;span style=&quot;font-size:14px;font-weight:700;color:#3949ab&quot;&gt;全班家長連結&lt;/span&gt;
+          &lt;button class=&quot;btn-small&quot; onclick=&quot;copyAllLinks()&quot;&gt;📋 複製全部&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;links-list&quot;&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;/main&gt;
+
+&lt;script&gt;
+const SUBJECT_COLORS = {&quot;國文&quot;:&quot;#4a90d9&quot;,&quot;英文&quot;:&quot;#7b68ee&quot;,&quot;數學&quot;:&quot;#e67e22&quot;,&quot;歷史&quot;:&quot;#c0392b&quot;,&quot;地理&quot;:&quot;#27ae60&quot;,&quot;公民&quot;:&quot;#e91e8c&quot;,&quot;自然&quot;:&quot;#16a085&quot;,&quot;其他&quot;:&quot;#888888&quot;};
+const subColor = s =&gt; SUBJECT_COLORS[s] || &quot;#888&quot;;
+const DEFAULT_SUBJECTS = [&quot;國文&quot;,&quot;英文&quot;,&quot;數學&quot;,&quot;歷史&quot;,&quot;地理&quot;,&quot;公民&quot;,&quot;自然&quot;,&quot;其他&quot;];
+let assignments=[], students=[], submissions={}, rWeek=weekKey(todayStr());
+let pendingAssignment=null, isSaving=false;
+
+function showLoading(v) { document.getElementById(&quot;loading&quot;).style.display=v?&quot;flex&quot;:&quot;none&quot;; }
+function setSyncStatus(msg) { document.getElementById(&quot;sync-status&quot;).textContent=msg; }
+function showToast(msg) {
+  const t=document.getElementById(&quot;toast&quot;);
+  t.textContent=msg; t.classList.add(&quot;show&quot;);
+  setTimeout(()=&gt;t.classList.remove(&quot;show&quot;),2500);
+}
+
+function syncLoad() {
+  showLoading(true);
+  google.script.run
+    .withSuccessHandler(data=&gt;{
+      assignments=data.assignments||[]; students=data.students||[]; submissions=data.submissions||{};
+      showLoading(false); setSyncStatus(&quot;已同步：&quot;+new Date().toLocaleString(&quot;zh-TW&quot;));
+      populateStudentSelects(); renderAll(); showToast(&quot;✅ 資料已載入&quot;);
+    })
+    .withFailureHandler(()=&gt;{ showLoading(false); setSyncStatus(&quot;載入失敗&quot;); showToast(&quot;❌ 載入失敗&quot;); })
+    .getData();
+}
+
+function syncSave() {
+  if(isSaving) return; isSaving=true; showLoading(true);
+  google.script.run
+    .withSuccessHandler(res=&gt;{ isSaving=false; showLoading(false); setSyncStatus(&quot;已儲存：&quot;+res.savedAt); showToast(&quot;✅ 已儲存！&quot;); })
+    .withFailureHandler(()=&gt;{ isSaving=false; showLoading(false); showToast(&quot;❌ 儲存失敗&quot;); })
+    .saveData({assignments,students,submissions});
+}
+
+function todayStr() { return new Date().toISOString().slice(0,10); }
+function nowStr()   { return new Date().toLocaleString(&quot;zh-TW&quot;); }
+function weekKey(d) {
+  const dt=new Date(d),day=dt.getDay(),mon=new Date(dt);
+  mon.setDate(dt.getDate()-((day+6)%7)); return mon.toISOString().slice(0,10);
+}
+function fmtDate(iso) { if(!iso) return &quot;—&quot;; const [y,m,d]=iso.split(&quot;-&quot;); return `${y}/${m}/${d}`; }
+function getWeekLabel(wk) {
+  const s=new Date(wk),e=new Date(wk); e.setDate(e.getDate()+6);
+  const p=n=&gt;String(n).padStart(2,&quot;0&quot;);
+  return `${s.getFullYear()}/${p(s.getMonth()+1)}/${p(s.getDate())} – ${p(e.getMonth()+1)}/${p(e.getDate())}`;
+}
+const subKey=(id,name)=&gt;`${id}__${name}`;
+
+function switchTab(t) {
+  document.querySelectorAll(&quot;.tab-content&quot;).forEach(el=&gt;el.classList.remove(&quot;active&quot;));
+  document.querySelectorAll(&quot;nav button&quot;).forEach(el=&gt;el.classList.remove(&quot;active&quot;));
+  document.getElementById(&quot;tab-&quot;+t).classList.add(&quot;active&quot;);
+  document.getElementById(&quot;nav-&quot;+t).classList.add(&quot;active&quot;);
+  if(t===&quot;report&quot;) renderReport();
+  if(t===&quot;students&quot;) renderStudents();
+}
+
+function init() {
+  const s1=document.getElementById(&quot;f-subject&quot;);
+  DEFAULT_SUBJECTS.forEach(s=&gt;s1.innerHTML+=`&lt;option&gt;${s}&lt;/option&gt;`);
+  document.getElementById(&quot;f-due&quot;).value=todayStr();
+  document.getElementById(&quot;week-label&quot;).textContent=getWeekLabel(rWeek);
+  syncLoad();
+}
+
+function populateStudentSelects() {
+  const sel=document.getElementById(&quot;r-student&quot;),cur=sel.value;
+  sel.innerHTML=&quot;&lt;option&gt;全部&lt;/option&gt;&quot;;
+  students.forEach(s=&gt;sel.innerHTML+=`&lt;option&gt;${s}&lt;/option&gt;`);
+  sel.value=students.includes(cur)?cur:&quot;全部&quot;;
+}
+
+function renderAll() { renderAssignments(); renderReport(); renderStudents(); }
+
+function addAssignment() {
+  const title=document.getElementById(&quot;f-title&quot;).value.trim();
+  if(!title){alert(&quot;請填寫作業名稱&quot;);return;}
+  pendingAssignment={id:Date.now(),subject:document.getElementById(&quot;f-subject&quot;).value,title,dueDate:document.getElementById(&quot;f-due&quot;).value,createdAt:todayStr()};
+  const grid=document.getElementById(&quot;student-check-grid&quot;);
+  grid.innerHTML=students.map(s=&gt;
+    `&lt;label class=&quot;stu-check&quot; id=&quot;sc_${CSS.escape(s)}&quot;&gt;
+      &lt;input type=&quot;checkbox&quot; id=&quot;cb_${CSS.escape(s)}&quot; onchange=&quot;updateMissingCount();document.getElementById(&#x27;sc_${CSS.escape(s)}&#x27;).classList.toggle(&#x27;missing&#x27;,this.checked)&quot;&gt; ${s}
+    &lt;/label&gt;`
+  ).join(&quot;&quot;);
+  updateMissingCount();
+  document.getElementById(&quot;missing-panel&quot;).style.display=&quot;block&quot;;
+}
+
+function updateMissingCount() {
+  const count=students.filter(s=&gt;{const cb=document.getElementById(&quot;cb_&quot;+CSS.escape(s));return cb&amp;&amp;cb.checked;}).length;
+  document.getElementById(&quot;missing-count&quot;).textContent=count&gt;0?`未交 ${count} 人`:&quot;&quot;;
+}
+
+function confirmAssignment() {
+  if(!pendingAssignment) return;
+  const a=pendingAssignment;
+  students.forEach(s=&gt;{
+    const cb=document.getElementById(&quot;cb_&quot;+CSS.escape(s)),k=subKey(a.id,s);
+    if(cb&amp;&amp;cb.checked) delete submissions[k]; else submissions[k]=nowStr();
+  });
+  assignments.unshift(a); pendingAssignment=null;
+  document.getElementById(&quot;f-title&quot;).value=&quot;&quot;;
+  document.getElementById(&quot;missing-panel&quot;).style.display=&quot;none&quot;;
+  renderAssignments(); syncSave(); showToast(&quot;✅ 作業已儲存&quot;);
+}
+
+function cancelAssignment() {
+  pendingAssignment=null;
+  document.getElementById(&quot;missing-panel&quot;).style.display=&quot;none&quot;;
+}
+
+function deleteAssignment(id) {
+  if(!confirm(&quot;確定要刪除這份作業？&quot;)) return;
+  assignments=assignments.filter(a=&gt;a.id!==id);
+  Object.keys(submissions).filter(k=&gt;k.startsWith(id+&quot;__&quot;)).forEach(k=&gt;delete submissions[k]);
+  renderAssignments(); syncSave();
+}
+
+function renderAssignments() {
+  const el=document.getElementById(&quot;assign-list&quot;);
+  if(!assignments.length){el.innerHTML=&#x27;&lt;p class=&quot;empty&quot;&gt;尚無作業，請新增。&lt;/p&gt;&#x27;;return;}
+  let html=&quot;&quot;;
+  assignments.forEach(a=&gt;{
+    const missing=students.filter(s=&gt;!submissions[subKey(a.id,s)]);
+    const overdue=a.dueDate&lt;todayStr()&amp;&amp;missing.length&gt;0;
+    html+=`&lt;div class=&quot;assign-card&quot;&gt;
+      &lt;div class=&quot;assign-card-header&quot;&gt;
+        &lt;span class=&quot;badge&quot; style=&quot;background:${subColor(a.subject)}&quot;&gt;${a.subject}&lt;/span&gt;
+        &lt;span class=&quot;assign-title&quot;&gt;${a.title}&lt;/span&gt;
+        &lt;span class=&quot;assign-meta&quot;&gt;截止 ${fmtDate(a.dueDate)}${overdue?&quot; ⚠️&quot;:&quot;&quot;}&lt;/span&gt;
+        &lt;span class=&quot;assign-count&quot; style=&quot;color:${missing.length===0?&quot;#2a9d3f&quot;:&quot;#c0392b&quot;}&quot;&gt;未交 ${missing.length}/${students.length}&lt;/span&gt;
+        &lt;button class=&quot;btn-del&quot; onclick=&quot;deleteAssignment(${a.id})&quot;&gt;✕&lt;/button&gt;
+      &lt;/div&gt;
+      ${missing.length&gt;0?`&lt;div class=&quot;assign-card-body&quot;&gt;
+        &lt;div style=&quot;font-size:12px;color:#888;margin-bottom:6px&quot;&gt;點名字可標記補交&lt;/div&gt;
+        &lt;div class=&quot;missing-chips&quot;&gt;${missing.map(s=&gt;`&lt;span class=&quot;chip missing&quot; style=&quot;cursor:pointer&quot; onclick=&quot;markLateConfirm(${a.id},&#x27;${s}&#x27;,this)&quot;&gt;✗ ${s}&lt;/span&gt;`).join(&quot;&quot;)}&lt;/div&gt;
+      &lt;/div&gt;`:&quot;&quot;}
+    &lt;/div&gt;`;
+  });
+  el.innerHTML=html;
+}
+
+function shiftWeek(delta) {
+  const d=new Date(rWeek); d.setDate(d.getDate()+delta*7);
+  rWeek=d.toISOString().slice(0,10);
+  document.getElementById(&quot;week-label&quot;).textContent=getWeekLabel(rWeek);
+  renderReport();
+}
+
+function markLate(asgId,stuName) {
+  submissions[subKey(asgId,stuName)]=&quot;補交：&quot;+nowStr();
+  renderReport(); renderAssignments(); syncSave();
+  showToast(`✅ ${stuName} 已標記補交`);
+}
+
+function markLateConfirm(asgId,stuName,el) {
+  if(!confirm(`標記「${stuName}」補交？`)) return;
+  markLate(asgId,stuName);
+}
+
+function renderReport() {
+  const rStu=document.getElementById(&quot;r-student&quot;).value;
+  const weekAsgns=assignments.filter(a=&gt;weekKey(a.createdAt)===rWeek);
+  document.getElementById(&quot;report-hint&quot;).textContent=`本週共 ${weekAsgns.length} 份作業`;
+  const rs=rStu===&quot;全部&quot;?students:[rStu];
+  const el=document.getElementById(&quot;report-body&quot;);
+  if(!weekAsgns.length){el.innerHTML=&#x27;&lt;p class=&quot;empty&quot;&gt;本週無作業資料。&lt;/p&gt;&#x27;;return;}
+  let html=&quot;&quot;;
+  rs.forEach(s=&gt;{
+    const items=weekAsgns.map(a=&gt;{
+      const val=submissions[subKey(a.id,s)],isLate=val&amp;&amp;val.startsWith(&quot;補交：&quot;);
+      return {a,isOk:val&amp;&amp;!isLate,isLate,isMiss:!val,time:val||null};
+    });
+    const missing=items.filter(i=&gt;i.isMiss).length,late=items.filter(i=&gt;i.isLate).length;
+    let bt=missing===0&amp;&amp;late===0?&quot;全部繳清 ✓&quot;:&quot;&quot;;
+    if(missing&gt;0) bt=`缺交 ${missing} 份`;
+    if(late&gt;0) bt+=(missing&gt;0?&quot; · &quot;:&quot;&quot;)+`補交 ${late} 份`;
+    const bc=missing&gt;0?&quot;#c0392b&quot;:late&gt;0?&quot;#e65100&quot;:&quot;#2a9d3f&quot;;
+    html+=`&lt;div class=&quot;card&quot; style=&quot;margin-bottom:12px&quot;&gt;
+      &lt;div class=&quot;report-header&quot;&gt;
+        &lt;span class=&quot;report-name&quot;&gt;${s}&lt;/span&gt;
+        &lt;span class=&quot;report-badge&quot; style=&quot;background:${bc}&quot;&gt;${bt}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;report-grid&quot;&gt;`;
+    items.forEach(({a,isOk,isLate,isMiss,time})=&gt;{
+      const cls=isOk?&quot;ok&quot;:isLate?&quot;late&quot;:&quot;miss&quot;;
+      const st=isOk?`&lt;span style=&quot;color:#2a9d3f;font-size:13px&quot;&gt;✓ 已交｜${time}&lt;/span&gt;`
+               :isLate?`&lt;span style=&quot;color:#2a9d3f;font-size:13px&quot;&gt;✓ 已補｜${time.replace(&quot;補交：&quot;,&quot;&quot;)}&lt;/span&gt;`
+               :`&lt;div&gt;&lt;span style=&quot;color:#c0392b;font-weight:700&quot;&gt;✗ 缺交&lt;/span&gt;&lt;br&gt;
+                 &lt;button class=&quot;btn-late&quot; onclick=&quot;markLate(${a.id},&#x27;${s}&#x27;)&quot;&gt;補交登記&lt;/button&gt;&lt;/div&gt;`;
+      html+=`&lt;div class=&quot;report-item ${cls}&quot;&gt;
+        &lt;div class=&quot;report-item-top&quot;&gt;
+          &lt;span class=&quot;badge&quot; style=&quot;background:${subColor(a.subject)}&quot;&gt;${a.subject}&lt;/span&gt;
+          &lt;span style=&quot;font-weight:700;font-size:15px;flex:1&quot;&gt;${a.title}&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div style=&quot;font-size:13px;color:#777;margin-bottom:6px&quot;&gt;截止：${fmtDate(a.dueDate)}&lt;/div&gt;
+        ${st}
+      &lt;/div&gt;`;
+    });
+    html+=`&lt;/div&gt;&lt;/div&gt;`;
+  });
+  html+=`&lt;div class=&quot;print-tip no-print&quot;&gt;💡 篩選單一學生後按 &lt;kbd&gt;Ctrl＋P&lt;/kbd&gt; 可列印給家長&lt;/div&gt;`;
+  el.innerHTML=html;
+}
+
+function generateLinks() {
+  google.script.run
+    .withSuccessHandler(url=&gt;{
+      const baseUrl=url.replace(/\/exec.*/,&#x27;/exec&#x27;);
+      document.getElementById(&quot;links-area&quot;).style.display=&quot;block&quot;;
+      document.getElementById(&quot;links-list&quot;).innerHTML=students.map(s=&gt;{
+        const link=`${baseUrl}?student=${encodeURIComponent(s)}`;
+        return `&lt;div class=&quot;link-row&quot;&gt;
+          &lt;span class=&quot;link-name&quot;&gt;${s}&lt;/span&gt;
+          &lt;span class=&quot;link-url&quot; title=&quot;${link}&quot;&gt;${link}&lt;/span&gt;
+          &lt;button class=&quot;btn-copy&quot; onclick=&quot;copyOne(&#x27;${link}&#x27;,this)&quot;&gt;複製&lt;/button&gt;
+        &lt;/div&gt;`;
+      }).join(&quot;&quot;);
+    })
+    .withFailureHandler(()=&gt;showToast(&quot;❌ 請先部署再試&quot;))
+    .getScriptUrl();
+}
+
+function copyOne(url,btn) {
+  navigator.clipboard.writeText(url).then(()=&gt;{ btn.textContent=&quot;✓ 已複製&quot;; setTimeout(()=&gt;btn.textContent=&quot;複製&quot;,1500); });
+}
+
+function copyAllLinks() {
+  const rows=document.querySelectorAll(&quot;.link-url&quot;),names=document.querySelectorAll(&quot;.link-name&quot;);
+  let text=&quot;&quot;; names.forEach((n,i)=&gt;text+=`${n.textContent}：${rows[i].title}\n`);
+  navigator.clipboard.writeText(text).then(()=&gt;showToast(&quot;✅ 已複製全部連結！&quot;));
+}
+
+function addStudent() {
+  const name=document.getElementById(&quot;new-student&quot;).value.trim();
+  if(!name) return;
+  if(students.includes(name)){alert(&quot;學生已存在&quot;);return;}
+  students.push(name);
+  document.getElementById(&quot;new-student&quot;).value=&quot;&quot;;
+  populateStudentSelects(); renderStudents(); renderAssignments(); syncSave();
+  showToast(&quot;✅ 學生已新增&quot;);
+}
+
+function removeStudent(name) {
+  if(!confirm(`確定移除「${name}」？`)) return;
+  students=students.filter(s=&gt;s!==name);
+  populateStudentSelects(); renderStudents(); renderAssignments(); syncSave();
+}
+
+function renderStudents() {
+  document.getElementById(&quot;student-list&quot;).innerHTML=students.map(s=&gt;
+    `&lt;div class=&quot;student-tag&quot;&gt;${s}&lt;button class=&quot;rm&quot; onclick=&quot;removeStudent(&#x27;${s}&#x27;)&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;`
+  ).join(&quot;&quot;);
+}
+
+init();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea>
+</div>
+
+<div class="step">
+  <div class="step-header"><div class="step-num">4</div><div class="step-title">新增 parent.html</div></div>
+  <div class="step-desc">
+    再按一次 <strong>＋</strong> → 選「HTML」→ 名稱輸入 <code>parent</code> → Enter。<br>
+    全選內容刪除，貼上以下內容後按 Ctrl+S 儲存。
+  </div>
+  <span class="file-label">parent.html</span>
+  <div class="how">👆 點入框內 → Ctrl+A 全選 → Ctrl+C 複製 → 貼到 Apps Script</div>
+  <textarea readonly onclick="this.select()">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;zh-TW&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+&lt;title&gt;作業繳交狀況&lt;/title&gt;
+&lt;style&gt;
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: &#x27;Noto Sans TC&#x27;,&#x27;PingFang TC&#x27;,&#x27;Microsoft JhengHei&#x27;,sans-serif; background:#f0f2f7; color:#1a1f2e; min-height:100vh; }
+header { background:#1a237e; padding:16px 20px; box-shadow:0 2px 12px rgba(0,0,0,.25); }
+.header-title { color:#fff; font-size:18px; font-weight:800; letter-spacing:1px; }
+.header-sub   { color:#9fa8da; font-size:12px; margin-top:3px; }
+main { max-width:600px; margin:0 auto; padding:20px 16px 60px; }
+.student-card { background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 8px rgba(0,0,0,.1); margin-bottom:16px; }
+.student-name { font-size:22px; font-weight:800; color:#1a237e; }
+.updated { font-size:11px; color:#aaa; margin-top:4px; }
+.all-ok { margin-top:16px; background:#f0fdf4; border:1.5px solid #a8e6b0; border-radius:10px; padding:20px; text-align:center; color:#2a9d3f; font-size:15px; font-weight:700; }
+.section-title { font-size:14px; font-weight:700; color:#c0392b; margin:16px 0 8px; display:flex; align-items:center; gap:6px; }
+.missing-list { display:flex; flex-direction:column; gap:8px; }
+.missing-item { background:#fff5f5; border:1.5px solid #f5b7b1; border-radius:10px; padding:12px 14px; }
+.item-top { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.badge { display:inline-block; color:#fff; border-radius:4px; padding:2px 8px; font-size:11px; font-weight:700; }
+.item-title { font-weight:700; font-size:14px; flex:1; }
+.item-due { font-size:11px; color:#888; }
+.overdue-tag { display:inline-block; background:#fdecea; color:#c0392b; border-radius:4px; padding:1px 7px; font-size:11px; font-weight:700; margin-left:6px; }
+.loading { text-align:center; padding:60px 20px; color:#3949ab; font-size:15px; font-weight:700; }
+.spinner { width:32px; height:32px; border:3px solid #c5cae9; border-top-color:#3949ab; border-radius:50%; animation:spin .7s linear infinite; margin:0 auto 12px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.error { text-align:center; padding:40px; color:#c0392b; font-size:14px; }
+.refresh-btn { display:block; margin:16px auto 0; background:#e8eaf6; color:#3949ab; border:none; border-radius:8px; padding:8px 20px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;header&gt;
+  &lt;div class=&quot;header-title&quot;&gt;📚 作業繳交狀況&lt;/div&gt;
+  &lt;div class=&quot;header-sub&quot;&gt;本頁面為唯讀，僅供查閱&lt;/div&gt;
+&lt;/header&gt;
+
+&lt;main id=&quot;main&quot;&gt;
+  &lt;div class=&quot;loading&quot;&gt;&lt;div class=&quot;spinner&quot;&gt;&lt;/div&gt;載入中…&lt;/div&gt;
+&lt;/main&gt;
+
+&lt;script&gt;
+const SUBJECT_COLORS = {&quot;國文&quot;:&quot;#4a90d9&quot;,&quot;英文&quot;:&quot;#7b68ee&quot;,&quot;數學&quot;:&quot;#e67e22&quot;,&quot;歷史&quot;:&quot;#c0392b&quot;,&quot;地理&quot;:&quot;#27ae60&quot;,&quot;公民&quot;:&quot;#e91e8c&quot;,&quot;自然&quot;:&quot;#16a085&quot;,&quot;其他&quot;:&quot;#888888&quot;};
+const subColor = s =&gt; SUBJECT_COLORS[s] || &quot;#888&quot;;
+
+// 由後端直接注入學生姓名
+const STUDENT_NAME = &quot;&lt;?= studentName ?&gt;&quot;;
+
+function fmtDate(iso) {
+  if (!iso) return &quot;—&quot;;
+  const [y,m,d] = iso.split(&quot;-&quot;);
+  return `${y}年${m}月${d}日`;
+}
+function todayStr() { return new Date().toISOString().slice(0,10); }
+
+function render(data) {
+  const el = document.getElementById(&quot;main&quot;);
+  const { studentName, missing, updatedAt } = data;
+
+  if (!studentName) {
+    el.innerHTML = &#x27;&lt;div class=&quot;error&quot;&gt;找不到學生資料，請確認連結是否正確。&lt;/div&gt;&#x27;;
+    return;
+  }
+
+  let html = `&lt;div class=&quot;student-card&quot;&gt;
+    &lt;div class=&quot;student-name&quot;&gt;👤 ${studentName}&lt;/div&gt;
+    &lt;div class=&quot;updated&quot;&gt;資料更新時間：${updatedAt}&lt;/div&gt;`;
+
+  if (missing.length === 0) {
+    html += `&lt;div class=&quot;all-ok&quot;&gt;🎉 目前沒有缺交的作業！&lt;/div&gt;`;
+  } else {
+    html += `&lt;div class=&quot;section-title&quot;&gt;⚠️ 尚未繳交的作業（共 ${missing.length} 份）&lt;/div&gt;
+      &lt;div class=&quot;missing-list&quot;&gt;`;
+    missing.forEach(a =&gt; {
+      const overdue = a.dueDate &lt; todayStr();
+      html += `&lt;div class=&quot;missing-item&quot;&gt;
+        &lt;div class=&quot;item-top&quot;&gt;
+          &lt;span class=&quot;badge&quot; style=&quot;background:${subColor(a.subject)}&quot;&gt;${a.subject}&lt;/span&gt;
+          &lt;span class=&quot;item-title&quot;&gt;${a.title}&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;item-due&quot;&gt;
+          截止日：${fmtDate(a.dueDate)}
+          ${overdue ? &#x27;&lt;span class=&quot;overdue-tag&quot;&gt;已逾期&lt;/span&gt;&#x27; : &#x27;&#x27;}
+        &lt;/div&gt;
+      &lt;/div&gt;`;
+    });
+    html += `&lt;/div&gt;`;
+  }
+
+  html += `&lt;/div&gt;&lt;button class=&quot;refresh-btn&quot; onclick=&quot;load()&quot;&gt;🔄 重新整理&lt;/button&gt;`;
+  el.innerHTML = html;
+}
+
+function load() {
+  document.getElementById(&quot;main&quot;).innerHTML = &#x27;&lt;div class=&quot;loading&quot;&gt;&lt;div class=&quot;spinner&quot;&gt;&lt;/div&gt;載入中…&lt;/div&gt;&#x27;;
+  if (!STUDENT_NAME) {
+    document.getElementById(&quot;main&quot;).innerHTML = &#x27;&lt;div class=&quot;error&quot;&gt;連結錯誤：找不到學生資料。&lt;/div&gt;&#x27;;
+    return;
+  }
+  google.script.run
+    .withSuccessHandler(render)
+    .withFailureHandler(() =&gt; {
+      document.getElementById(&quot;main&quot;).innerHTML = &#x27;&lt;div class=&quot;error&quot;&gt;載入失敗，請稍後再試。&lt;/div&gt;&#x27;;
+    })
+    .getStudentMissing(STUDENT_NAME);
+}
+
+load();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea>
+</div>
+
+<div class="step">
+  <div class="step-header"><div class="step-num">5</div><div class="step-title">部署系統</div></div>
+  <ol>
+    <li>點右上角藍色「<strong>部署</strong>」→「<strong>新增部署作業</strong>」</li>
+    <li>類型選「<strong>網頁應用程式</strong>」</li>
+    <li>執行身分：「<strong>我</strong>」</li>
+    <li>誰可以存取：「<strong>所有人</strong>」</li>
+    <li>按「<strong>部署</strong>」，跳出授權視窗要按「<strong>允許</strong>」</li>
+    <li>複製產生的網址備用</li>
+  </ol>
+  <div class="warn">⚠️ 授權那步很重要！跳出視窗一定要按允許，否則系統無法運作。</div>
+</div>
+
+<div class="step">
+  <div class="step-header"><div class="step-num">6</div><div class="step-title">取得老師專用網址</div></div>
+  <div class="step-desc">把剛才的網址後面加上 <code>?mode=teacher</code>，存成書籤，這就是你的入口。</div>
+  <div class="tip">💡 家長連結在系統裡的「👥 學生」頁面產生，不要把老師網址傳給家長。</div>
+  <div class="done-box">🎉 設定完成！進入系統後先到「👥 學生」頁面輸入班級名單。</div>
+</div>
+
+</main>
+</body>
+</html>
